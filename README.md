@@ -99,8 +99,8 @@ for move in rank_moves(pos, model="v72-series")[:3]:
 
 感谢以下 AI 对 BaoHuangAI 项目的支持，排名不分先后。
 
-- Deepseek Flash V4.1 1017
-- Deepseek Flash V4.1 1214
+- DeepSeek-V4.1-Flash-1017
+- DeepSeek-V4.1-Flash-1214
 - ChatGPT 6.1sol
 - ChatGPT 6.2sol
 - ChatGPT 6.3 Astra
