@@ -1,0 +1,123 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>保皇 · BaoHuangAI</title>
+  <link rel="icon" href="crown.svg">
+  <link rel="stylesheet" href="style.css">
+  <script defer src="app.js"></script>
+</head>
+<body>
+  <svg class="symbols" aria-hidden="true" xmlns="http://www.w3.org/2000/svg">
+    <symbol id="crown" viewBox="0 0 64 52">
+      <path d="M5 11l15 11L32 4l12 18 15-11-7 27H12zM13 44h38M19 49h26"/>
+      <path d="M32 19l5 7-5 7-5-7z"/><circle cx="5" cy="7" r="2"/><circle cx="59" cy="7" r="2"/>
+    </symbol>
+    <symbol id="book" viewBox="0 0 24 24"><path d="M12 6Q8 3 2 5v14q6-2 10 1 4-3 10-1V5q-6-2-10 1v14"/></symbol>
+    <symbol id="plus" viewBox="0 0 24 24"><path d="M12 4v16M4 12h16"/></symbol>
+    <symbol id="idea" viewBox="0 0 24 24"><path d="M10 3Q9 12 2 13q7 1 8 9 1-8 8-9-7-1-8-10zM19 1v6m-3-3h6"/></symbol>
+    <symbol id="clock" viewBox="0 0 24 24"><path d="M4 10a8 8 0 1 1 1 7M4 4v6h6m2-3v6l4 2"/></symbol>
+    <symbol id="restart" viewBox="0 0 24 24"><path d="M5 9h10a6 6 0 0 1 0 12H9M9 4 4 9l5 5"/></symbol>
+    <symbol id="cardsIcon" viewBox="0 0 24 24"><rect x="9" y="3" width="12" height="17" rx="2"/><path d="M6 6l-4 2 3 13h9M15 8l2 3-2 3-2-3z"/></symbol>
+  </svg>
+  <header class="mast">
+    <div class="brand"><img src="crown.svg" alt=""><strong>保皇</strong><span>BaoHuangAI</span></div>
+    <div class="tools">
+      <button id="rulesButton" class="text"><svg><use href="#book"/></svg>玩法规则</button>
+      <button id="newButton" class="green"><svg><use href="#plus"/></svg>新对局</button>
+    </div>
+  </header>
+  <main>
+    <article class="felt">
+      <div class="bar">
+        <div class="mode"><b id="deal">明保</b><span id="model"></span></div>
+        <div class="tools pace">
+          <button id="auto" class="ghost">托管</button>
+          <button id="pause" class="ghost" hidden>暂停</button>
+          <button id="step" class="ghost" hidden>单步</button>
+          <select id="speed" aria-label="出牌速度">
+            <option value="1">1× 速度</option><option value="2" selected>2× 速度</option>
+            <option value="5">5× 速度</option><option value="20">20× 速度</option>
+          </select>
+        </div>
+      </div>
+      <div id="arena">
+        <div class="oval"></div>
+        <div id="seats"></div>
+        <div id="center">
+          <div id="boardName"></div>
+          <div id="board"></div>
+          <div id="prompt" aria-live="polite">正在发牌…</div>
+        </div>
+      </div>
+      <div id="controls"></div>
+      <div id="hand" aria-label="一号位手牌"></div>
+      <div class="rail"><div id="me"></div><div id="selected"></div>
+        <label id="skipLabel"><input type="checkbox" id="skip" checked> 要不起时自动过牌</label>
+      </div>
+    </article>
+    <aside>
+      <section class="advice">
+        <div class="sectionTitle">
+          <h2><svg><use href="#idea"/></svg>AI 建议</h2>
+          <label class="toggle"><input type="checkbox" id="help" aria-label="显示 AI 建议" checked><span></span></label>
+        </div>
+        <div id="tips"></div>
+      </section>
+      <section class="records">
+        <div class="tabs">
+          <button class="tab active" id="historyTab"><svg><use href="#clock"/></svg>牌局记录</button>
+          <button class="tab" id="scoreTab">战绩</button>
+          <select id="past" aria-label="查看其他局的记录" hidden></select>
+        </div>
+        <div class="scroll" id="feed" tabindex="0"></div>
+        <div class="scroll" id="score" hidden></div>
+      </section>
+    </aside>
+  </main>
+  <footer><span>BAOHUANG AI &nbsp; / &nbsp; xb</span><span>本机离线对局　·　明保规则</span></footer>
+  <div id="notice" role="alert" hidden></div>
+  <dialog id="settings">
+    <div class="dialogHeading"><h2>开始新对局</h2><button data-close aria-label="关闭">×</button></div>
+    <form id="setup">
+      <fieldset><legend>入座方式</legend><div class="choices">
+        <label><input type="radio" name="seat" value="human" checked><span>我和 4 位 AI</span></label>
+        <label><input type="radio" name="seat" value="watch"><span>旁观 5 位 AI</span></label>
+      </div></fieldset>
+      <fieldset><legend>明保赛制</legend><div class="choices">
+        <label><input type="radio" name="deals" value="1" checked><span>单局</span></label>
+        <label><input type="radio" name="deals" value="5"><span>五局连打</span></label>
+      </div></fieldset>
+      <fieldset><legend>出牌模型</legend><div class="choices">
+        <label><input type="radio" name="model" value="v72-series" checked><span>V7.2 五局版</span></label>
+        <label><input type="radio" name="model" value="v42"><span>V4.2</span></label>
+      </div></fieldset>
+      <p id="modelNote"></p>
+      <p class="muted">重新发牌会清空这一桌的记录和战绩。</p>
+      <button type="submit" class="green wide">发牌</button>
+    </form>
+  </dialog>
+  <dialog id="rules">
+    <div class="dialogHeading"><h2>明保怎么玩</h2><button data-close aria-label="关闭">×</button></div>
+    <div class="rulesBody">
+      <h3>五个人，两支队伍</h3>
+      <p>皇帝与侍卫一队，三名反贼一队。每人先发 41 张。缺 3 的玩家用一张 2 买三，没有 2 就受赠。皇牌持有者可以让位，或用三张同花同点的 4 至 A 叫保。第四张变成侍卫牌，身份公开。</p>
+      <h3>怎样出牌</h3>
+      <p>皇帝先出，逆时针轮转。领出时普通牌只能有一种点数，可以加任意花牌，也可以单出花牌。跟牌通常要张数相同，从大到小逐张压过。3 必须留到最后单出。</p>
+      <p class="formula">侍卫牌 ＞ 皇牌 ＝ 大王 ＞ 小王 ＞ 2 ＞ A ＞ K … ＞ 3</p>
+      <p>三张 2 能压一张大王或皇牌，五张 2 能压一张侍卫牌。其余牌仍需逐张压过。过牌后若有人加压，再轮到你仍可跟。其他在场玩家全部过牌就清桌。</p>
+      <h3>闷牌和胜负</h3>
+      <p>打到只剩 3 时，上手牌若被压住，就被闷到当前最后一名。出完手牌的人从头科往后排。头科到大落依次得 +2、+1、0、−1、−2 分。皇帝和侍卫的名次分之和为正则皇保胜，为负则反贼胜，零分平局。</p>
+      <h3>五局连打</h3>
+      <p>第二局开始先买三，再交闷贡、拉贡，最后定皇。被闷者向闷牌者交大王、小王、2 中最高的一张，皇牌不交。明保拉贡双倍，输家交 2，缺牌免交。平局仍有闷贡。完整细则见项目中的 RULES.md。</p>
+      <h3>牌桌操作</h3>
+      <p>点牌选中或撤回，也可以按住鼠标划选。点建议只会预选，确认后再出牌。按 Enter 出牌，空格过牌，Esc 取消选择。开启托管后 AI 也会替你定皇和叫保。</p>
+    </div>
+  </dialog>
+  <dialog id="result">
+    <div class="dialogHeading"><h2 id="outcome"></h2><button data-close aria-label="关闭">×</button></div>
+    <div id="resultBody"></div><button id="continue" class="wide green"></button>
+  </dialog>
+</body>
+</html>
